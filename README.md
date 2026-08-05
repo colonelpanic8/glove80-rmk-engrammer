@@ -87,22 +87,37 @@ ported; change the definitions in `scripts/generate.py` for a different OS.
 
 ## What is and isn't ported
 
-Of sunaku's 799 live key bindings across the ported layers, 768 (96.1%) carry
-over. The remainder, by cause:
+Of sunaku's 799 live key bindings across the ported layers, 786 (98.4%) carry
+over.
+
+**Thumb combos** are ported. ZMK matches combos by key *position*; RMK matches
+by key *action*, so the generator reads the actual binding at each thumb
+position and emits one combo per distinct action pair, deduplicated across the
+four base layouts — 25 combos in total, costing under 600 bytes of RAM. That
+covers sticky shift, caps word, caps lock, Typing-layer access, sticky AltGr,
+and the meh/hyper/turbo modifier chords.
+
+Sunaku's three **mod+Tab application switchers** turn out to map exactly onto
+RMK's `LM(layer, modifier)`, which holds a modifier while raising a layer —
+Tab already sits on the Cursor layer, so the switcher menu stays open while
+the chord is held. **Smart parens** (`(`/`)` morphing to `<`/`>` under shift)
+are RMK forks.
+
+Still missing:
 
 - **World and Emoji layers (unicode).** ZMK implements these as hundreds of
   generated macros, one per codepoint. RMK's default macro space is 256 bytes,
-  so the approach does not transfer; this needs a native codepoint-input
-  feature in RMK rather than a configuration change. Their thumb access keys
-  fall back to plain shifts and the 👍/👎 keys are unbound.
-- **Keycodes RMK's vocabulary lacks** (9 bindings): `C_MEDIA_HOME`, `K_WWW`,
-  the file-manager key, and brightness min/max/auto.
-- **Not yet ported, but expressible in config** — smart parens (sunaku's
-  `&parang_left`/`&parang_right`, which RMK forks should cover), the Alt-Tab
-  swapper (`LM(layer, modifier)` is the natural primitive), the Linux
-  magic-SysRq key, the mouse-warp layer, and sunaku's thumb-key **combos**
-  (sticky shift, caps word, caps lock, Typing-layer access, meh/hyper). These
-  are gaps in this repository, not in RMK.
+  so the approach does not transfer; it needs a native codepoint-input feature
+  in RMK rather than a configuration change. Their access keys fall back to
+  plain shifts and the 👍/👎 keys are unbound. This is 10 of the 13 gaps.
+- **Brightness min/max/auto** (3 bindings) have no RMK keycode yet.
+
+Two approximations worth knowing about. Sunaku has four mouse speeds (normal,
+slow, fast, warp) and RMK has three acceleration levels, so **warp and fast
+collapse** onto the fastest. And the **magic-SysRq** key fires Alt+PrintScreen
+but cannot hold Alt across the following REISUB keys, because that relies on
+ZMK's `macro_pause_for_release`, which RMK macros have no equivalent for — so
+the follow-up sequence needs Alt held manually.
 
 ## Why RAM matters here
 

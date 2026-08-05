@@ -36,7 +36,9 @@ LAYER_INDEX = {name: i for i, name in enumerate(LAYERS)}
 DROPPED_MO = {  # &mo LAYER_x -> replacement action
     "Mouse_slow": "MouseAccel0",
     "Mouse_fast": "MouseAccel2",
-    "Mouse_warp": "No",
+    # RMK has three acceleration levels, sunaku has four speeds; warp and
+    # fast both land on the fastest one.
+    "Mouse_warp": "MouseAccel2",
     "Emoji": "No",
     "World": "No",
     "Typing": "MO(4)",
@@ -102,9 +104,10 @@ KC = {
     "C_PREV": "MediaPrevTrack", "C_MUTE": "AudioMute",
     "C_VOL_UP": "AudioVolUp", "C_VOL_DN": "AudioVolDown",
     "C_BRI_UP": "BrightnessUp", "C_BRI_DN": "BrightnessDown",
+    # Brightness min/max/auto have no RMK keycode yet.
     "C_BRI_MAX": "No", "C_BRI_MIN": "No", "C_BRI_AUTO": "No",
-    "C_EJECT": "MediaEject", "C_MEDIA_HOME": "No",
-    "K_APP": "Application", "K_CALC": "Calculator", "K_WWW": "No",
+    "C_EJECT": "MediaEject",
+    "K_APP": "Application", "K_CALC": "Calculator",
     "F1": "F1", "F2": "F2", "F3": "F3", "F4": "F4", "F5": "F5",
     "F6": "F6", "F7": "F7", "F8": "F8", "F9": "F9", "F10": "F10",
     "F11": "F11", "F12": "F12", "F13": "F13", "F14": "F14", "F15": "F15",
@@ -113,8 +116,9 @@ KC = {
     "_UNDO": "WM(Z, LCtrl)", "_REDO": "WM(Y, LCtrl)", "_CUT": "WM(X, LCtrl)",
     "_COPY": "WM(C, LCtrl)", "_PASTE": "WM(V, LCtrl)",
     "_FIND": "WM(F, LCtrl)", "_FIND_NEXT": "WM(G, LCtrl)",
-    "_FIND_PREV": "WM(G, LCtrl | LShift)", "_FILES": "No",
+    "_FIND_PREV": "WM(G, LCtrl | LShift)", "_FILES": "MyComputer",
     "_HOME": "Home", "_END": "End",
+    "C_MEDIA_HOME": "WwwHome", "K_WWW": "WwwHome", "KP_CLEAR": "Clear",
     "RIGHT_INDEX_MOD": "LShift", "RIGHT_MIDDY_MOD": "LCtrl",
     "RIGHT_RINGY_MOD": "LAlt", "RIGHT_PINKY_MOD": "LGui",
     "LEFT_INDEX_MOD": "LShift", "LEFT_MIDDY_MOD": "LCtrl",
@@ -308,9 +312,16 @@ def translate(binding, layer_names, base_layer=None, index=None):
         return "No"  # bond management goes through glove80-control
     if head == "&out":
         return "OutputModeCycle"
-    if head in ("&thums_up", "&thums_down", "&parang_left", "&parang_right",
-                "&linux_magic_sysrq"):
-        return "No"  # needs unicode/macro firmware support
+    if head == "&parang_left":
+        return "WM(Kc9, LShift)"  # `(`; shift morphs it to `<` via a fork
+    if head == "&parang_right":
+        return "WM(Kc0, LShift)"  # `)`; shift morphs it to `>` via a fork
+    if head == "&linux_magic_sysrq":
+        # Partial: this fires Alt+SysRq but cannot hold Alt across the
+        # following REISUB keys, which needs ZMK's macro_pause_for_release.
+        return "WM(PrintScreen, LAlt)"
+    if head in ("&thums_up", "&thums_down"):
+        return "No"  # emoji; needs unicode firmware support
     raise ValueError(f"unmapped behavior {' '.join(toks)}")
 
 
@@ -329,6 +340,78 @@ def render_layer(name, bindings, layer_names, base_layer):
     body = "\n".join(lines)
     return f'[[keymap.layer]]\nname = "{name}"\nkeys = """\n{body}\n"""\n'
 
+
+# Thumb-cluster key positions, in sunaku's T1-T6 naming. The two arcs are the
+# upper (T1-T3) and lower (T4-T6) fans; the right hand mirrors the left.
+THUMB = {
+    "L": {1: 52, 2: 53, 3: 54, 4: 69, 5: 70, 6: 71},
+    "R": {1: 57, 2: 56, 3: 55, 4: 74, 5: 73, 6: 72},
+}
+
+# sunaku's thumb combos, as (hand, first, second) -> output. `None` for hand
+# means the combo exists on both hands, mirrored.
+#
+# His three "mod+tab switcher" combos hold a modifier while raising the Cursor
+# layer, which is exactly RMK's LM(layer, modifier) — Tab already sits on
+# Cursor, so the switcher menu stays open while the chord is held.
+CURSOR = 6
+COMBOS = [
+    (None, 1, 2, "OSM(RAlt)"),
+    ("L", 1, 4, f"LM({CURSOR}, LAlt)"),
+    ("L", 2, 5, f"LM({CURSOR}, LCtrl)"),
+    ("L", 3, 6, f"LM({CURSOR}, LGui)"),
+    ("R", 1, 4, "MOD(LGui | LAlt | LCtrl | LShift)"),
+    ("R", 2, 5, "MOD(LAlt | LCtrl | LShift)"),
+    ("R", 3, 6, "MOD(LCtrl | LShift)"),
+    ("L", 1, 5, "TH(OSM(LShift), LShift, sticky)"),
+    ("R", 1, 5, "TH(OSM(RShift), RShift, sticky)"),
+    (None, 4, 5, "CapsWordToggle"),
+    (None, 2, 6, "CapsLock"),
+    (None, 5, 6, "MO(4)"),
+]
+# sunaku's macOS-only globe key (T2+T3) has no RMK equivalent and is skipped.
+
+
+def build_combos(data, layer_names, base_layer):
+    """Express sunaku's positional thumb combos as RMK action combos.
+
+    ZMK matches combos by key position; RMK matches by key action. The thumb
+    bindings differ between Enthium and the other base layouts, so a combo is
+    emitted per distinct action pair and deduplicated.
+    """
+    seen, out = set(), []
+    for name in ("Enthium", "Dvorak", "Colemak", "QWERTY"):
+        src = data["layers"][layer_names.index(name)]
+        for hand, a, b, output in COMBOS:
+            for side in (["L", "R"] if hand is None else [hand]):
+                pair = tuple(
+                    translate(src[THUMB[side][n]], layer_names, base_layer,
+                              THUMB[side][n])
+                    for n in (a, b)
+                )
+                if any(p in ("No", "_") for p in pair):
+                    continue
+                key = (pair, output)
+                if key in seen:
+                    continue
+                seen.add(key)
+                actions = ", ".join(f'"{p}"' for p in pair)
+                out.append(
+                    f'  {{ actions = [{actions}], output = "{output}" }},'
+                )
+    body = "\n".join(out)
+    return len(out), f"[behavior.combo]\ncombos = [\n{body}\n]\n"
+
+
+# Shift-morphed parentheses: sunaku's &parang_left / &parang_right. The fork
+# matches the key action rather than the position, so it applies wherever the
+# paren is bound — which is the intent anyway.
+FORKS = '''[behavior.fork]
+forks = [
+  { trigger = "WM(Kc9, LShift)", negative_output = "WM(Kc9, LShift)", positive_output = "WM(Comma, LShift)", match_any = "LShift | RShift" },
+  { trigger = "WM(Kc0, LShift)", negative_output = "WM(Kc0, LShift)", positive_output = "WM(Dot, LShift)", match_any = "LShift | RShift" },
+]
+'''
 
 MAGIC_LAYER = '''[[keymap.layer]]
 name = "Magic"
@@ -509,9 +592,19 @@ def main():
         keymap.append(render_layer(name, bindings, layer_names, base_layer))
     keymap.append(MAGIC_LAYER)
 
-    out = prelude + "\n".join(keymap) + "\n" + BEHAVIOR + "\n" + tail
+    n_combos, combos = build_combos(data, layer_names, base_layer)
+    prelude = prelude.replace(
+        "morse_profile_max_num = 8",
+        "morse_profile_max_num = 8\n"
+        "# Every ported combo is a two-key thumb chord; the narrower length\n"
+        "# keeps the combo table's per-entry cost down.\n"
+        f"combo_max_num = {n_combos}\ncombo_max_length = 2",
+    )
+
+    out = (prelude + "\n".join(keymap) + "\n" + BEHAVIOR + "\n"
+           + combos + "\n" + FORKS + "\n" + tail)
     OUT.write_text(out)
-    print(f"wrote {OUT} ({len(out.splitlines())} lines)")
+    print(f"wrote {OUT} ({len(out.splitlines())} lines, {n_combos} combos)")
 
 
 if __name__ == "__main__":
