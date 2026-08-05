@@ -88,7 +88,7 @@ ported; change the definitions in `scripts/generate.py` for a different OS.
 
 ## What is and isn't ported
 
-Of sunaku's 903 live key bindings across the ported layers, 900 (99.7%) carry
+Every one of the 900 bindings sunaku's default configuration produces carries
 over.
 
 **Thumb combos** are ported. ZMK matches combos by key *position*; RMK matches
@@ -111,10 +111,17 @@ character, which does not fit RMK's much smaller macro space; instead a
 host-specific spelling (IBus, macOS Unicode Hex Input, WinCompose) is chosen at
 runtime and persisted. Sunaku's shift-morphed variants become 46 forks.
 
-Only **three** bindings remain unported: the emoji skin-tone, hair-style and
-gender-sign presets, which are multi-codepoint sequences (a base character plus
-a modifier or ZWJ joiner) and the codepoint table stores one codepoint per
-entry.
+The emoji skin-tone, hair-style and gender-sign keys are left unbound, which is
+faithful rather than missing: in ZMK they are compile-time preset aliases, and
+sunaku ships all three set to neutral, which aliases to `&none`. To pick a
+preset, point those keys at the corresponding emoji — each already has a key of
+its own on the layer.
+
+One real fidelity difference: 14 characters are defined with a trailing
+variation selector (U+FE0F), which asks for emoji rather than text
+presentation. The codepoint table holds one codepoint per entry, so the
+selector is dropped and those render in whichever presentation the host
+defaults to.
 
 Two approximations worth knowing about. Sunaku has four mouse speeds (normal,
 slow, fast, warp) and RMK has three acceleration levels, so **warp and fast

@@ -333,6 +333,12 @@ def translate(binding, layer_names, base_layer=None, index=None):
         return "MouseWheelUp"
     if head == "&thums_down":
         return "MouseWheelDown"
+    # The skin-tone, hair-style and gender-sign "presets" are compile-time
+    # aliases in ZMK, and sunaku ships all three set to neutral, which aliases
+    # to `&none`. Unbound is the faithful port; pick a preset by pointing these
+    # at the corresponding emoji, each of which already has a key of its own.
+    if head.endswith("_preset"):
+        return "No"
     if head.startswith(("&emoji_", "&world_")):
         action, alt = UNI.action(head[1:])
         if action is None:
