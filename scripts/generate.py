@@ -104,8 +104,8 @@ KC = {
     "C_PREV": "MediaPrevTrack", "C_MUTE": "AudioMute",
     "C_VOL_UP": "AudioVolUp", "C_VOL_DN": "AudioVolDown",
     "C_BRI_UP": "BrightnessUp", "C_BRI_DN": "BrightnessDown",
-    # Brightness min/max/auto have no RMK keycode yet.
-    "C_BRI_MAX": "No", "C_BRI_MIN": "No", "C_BRI_AUTO": "No",
+    "C_BRI_MAX": "BrightnessMaximum", "C_BRI_MIN": "BrightnessMinimum",
+    "C_BRI_AUTO": "BrightnessAuto",
     "C_EJECT": "MediaEject",
     "K_APP": "Application", "K_CALC": "Calculator",
     "F1": "F1", "F2": "F2", "F3": "F3", "F4": "F4", "F5": "F5",
@@ -561,6 +561,24 @@ macros = [
 '''
 
 
+def ensure_rmk_setting(prelude, key, minimum, comment):
+    """Guarantee `[rmk] key` is present and at least `minimum`.
+
+    The firmware's own keyboard.toml sizes some of these for layouts imported
+    from the MoErgo editor, which is a larger budget than this keymap needs.
+    Respect a value already there when it is big enough rather than fighting
+    it — and never emit a second copy, which is a TOML parse error.
+    """
+    found = re.search(rf"^{key}\s*=\s*(\d+)$", prelude, re.M)
+    if found:
+        if int(found.group(1)) >= minimum:
+            return prelude
+        return prelude[:found.start()] + f"{key} = {minimum}" + prelude[found.end():]
+    anchor = "[rmk]\n"
+    at = prelude.index(anchor) + len(anchor)
+    return prelude[:at] + f"{comment}\n{key} = {minimum}\n" + prelude[at:]
+
+
 def annotate_hands(map_text):
     """Add L/R hand annotations to every key token in the layout map."""
     def sub(m):
@@ -584,11 +602,9 @@ def main():
     prelude, tail = base[:keymap_at], base[tail_at:]
 
     prelude = annotate_hands(prelude)
-    prelude = prelude.replace(
-        "ble_profiles_num = 4",
-        "ble_profiles_num = 4\n"
-        "# Named morse profiles below plus slack for runtime additions.\n"
-        "morse_profile_max_num = 8",
+    prelude = ensure_rmk_setting(
+        prelude, "morse_profile_max_num", 8,
+        "# Named morse profiles below plus slack for runtime additions.",
     )
     # The Magic layer moved from index 2 to 13; retarget the lighting rules
     # that key off it.
@@ -609,12 +625,9 @@ def main():
     keymap.append(MAGIC_LAYER)
 
     n_combos, combos = build_combos(data, layer_names, base_layer)
-    prelude = prelude.replace(
-        "morse_profile_max_num = 8",
-        "morse_profile_max_num = 8\n"
-        "# Every ported combo is a two-key thumb chord; the narrower length\n"
-        "# keeps the combo table's per-entry cost down.\n"
-        f"combo_max_num = {n_combos}\ncombo_max_length = 2",
+    prelude = ensure_rmk_setting(
+        prelude, "combo_max_num", n_combos,
+        "# Every combo below is a two-key thumb chord.",
     )
 
     out = (prelude + "\n".join(keymap) + "\n" + BEHAVIOR + "\n"

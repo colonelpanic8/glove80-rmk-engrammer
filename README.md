@@ -70,15 +70,16 @@ tuned to sunaku's per-finger hold times.
 (`TAPPING_RESOLUTION` 150 ms), with sunaku's per-finger hold times preserved:
 180 ms index, 210 ms middle, 240 ms ring, 270 ms pinky.
 
-**Known limitation — same-hand modifier chording.** The collapse from eight
-layers to four profiles above costs one thing. Sunaku's per-finger layers are
-not only about suppressing same-hand mods; they also deliberately keep the
-*other* home-row mods on that hand live, so two modifiers on one hand can
-chord (Ctrl+Shift when both sit on the left). RMK's `unilateral_tap` forces the
-held key to a tap on *any* same-hand press, including another home-row mod, so
-that chord types letters instead. Until the firmware grows an exemption for
-mod-on-mod presses, reach a same-hand combination through a whole-modifier key
-(`MOD(...)`) or a combo rather than by chording two home-row mods.
+**Same-hand modifier chording.** The collapse from eight layers to four
+profiles nearly cost one thing. Sunaku's per-finger layers are not only about
+suppressing same-hand mods; they also deliberately keep the *other* home-row
+mods on that hand live, so two modifiers on one hand can chord (Ctrl+Shift
+when both sit on the left). RMK's `unilateral_tap` originally forced the held
+key to a tap on *any* same-hand press, including another home-row mod, which
+made that chord type letters instead. The pinned firmware carries a fix
+(`feat/morse-unilateral-mod-chording`) exempting presses whose hold action is
+a modifier, so same-hand chords work while a same-hand *letter* still resolves
+the mod as a tap.
 
 **Per-OS keys.** ZMK resolves `_CUT`, `_COPY`, `_LOCK` and friends through
 `#define`s chosen at build time. They are compiled here to their **Linux**
@@ -87,7 +88,7 @@ ported; change the definitions in `scripts/generate.py` for a different OS.
 
 ## What is and isn't ported
 
-Of sunaku's 799 live key bindings across the ported layers, 786 (98.4%) carry
+Of sunaku's 799 live key bindings across the ported layers, 789 (98.7%) carry
 over.
 
 **Thumb combos** are ported. ZMK matches combos by key *position*; RMK matches
@@ -103,14 +104,13 @@ Tab already sits on the Cursor layer, so the switcher menu stays open while
 the chord is held. **Smart parens** (`(`/`)` morphing to `<`/`>` under shift)
 are RMK forks.
 
-Still missing:
+Still missing — all ten remaining gaps have the same cause:
 
 - **World and Emoji layers (unicode).** ZMK implements these as hundreds of
   generated macros, one per codepoint. RMK's default macro space is 256 bytes,
   so the approach does not transfer; it needs a native codepoint-input feature
   in RMK rather than a configuration change. Their access keys fall back to
-  plain shifts and the 👍/👎 keys are unbound. This is 10 of the 13 gaps.
-- **Brightness min/max/auto** (3 bindings) have no RMK keycode yet.
+  plain shifts and the 👍/👎 keys are unbound.
 
 Two approximations worth knowing about. Sunaku has four mouse speeds (normal,
 slow, fast, warp) and RMK has three acceleration levels, so **warp and fast
@@ -130,11 +130,17 @@ carries a lighting compositor that keeps several copies of its scene tables
 (live, staging, split replica, and queued command payloads).
 
 Concretely, on the central half: a layer costs about 580 bytes of RAM, so this
-repository's 16 layers cost roughly 9 KB, and static RAM sits near 135 KB of
-the 255 KB region. Layers are cheap. What is not cheap is lighting scene
-capacity — see the commentary on `SCENE_CAPACITY` in the firmware submodule's
-`crates/glove80-rmk/src/lighting.rs`, which records a stack overflow caused by
-raising it too far. Run `just size` after changes and keep an eye on `bss`.
+repository's 16 layers cost roughly 9 KB, and the 28 combos cost under 600
+bytes. Layers and combos are cheap. Static RAM currently sits near 151 KB of
+the 255 KB region — most of the headroom is consumed not by this keymap but by
+the firmware's own compile-time table sizes (`morse_max_num`, `combo_max_num`,
+`macro_space_size`), which it deliberately oversizes so a layout imported from
+the MoErgo editor fits without a rebuild.
+
+What is genuinely expensive is lighting scene capacity — see the commentary on
+`SCENE_CAPACITY` in the firmware submodule's `crates/glove80-rmk/src/lighting.rs`,
+which records a stack overflow caused by raising it too far. Run `just size`
+after changes and keep an eye on `bss`.
 
 ## License
 
