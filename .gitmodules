@@ -1,0 +1,3 @@
+[submodule "dependencies/glove80-rmk"]
+	path = dependencies/glove80-rmk
+	url = https://github.com/colonelpanic8/glove80-rmk.git
