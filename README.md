@@ -51,8 +51,8 @@ storage, so they can be changed at runtime without reflashing.
 | 5 | Gaming | 12 | Lower |
 | 6 | Cursor | 13 | Magic (board control) |
 
-Layers 14 and 15 are free capacity. Base layouts are selected persistently from
-the Magic layer's number row.
+Plus Emoji (14) and World (15). Base layouts are selected persistently from the
+Magic layer's number row.
 
 ## How this differs from the ZMK original
 
@@ -88,13 +88,13 @@ ported; change the definitions in `scripts/generate.py` for a different OS.
 
 ## What is and isn't ported
 
-Of sunaku's 799 live key bindings across the ported layers, 789 (98.7%) carry
+Of sunaku's 903 live key bindings across the ported layers, 900 (99.7%) carry
 over.
 
 **Thumb combos** are ported. ZMK matches combos by key *position*; RMK matches
 by key *action*, so the generator reads the actual binding at each thumb
 position and emits one combo per distinct action pair, deduplicated across the
-four base layouts — 25 combos in total, costing under 600 bytes of RAM. That
+four base layouts — 36 combos in total, costing under 800 bytes of RAM. That
 covers sticky shift, caps word, caps lock, Typing-layer access, sticky AltGr,
 and the meh/hyper/turbo modifier chords.
 
@@ -104,13 +104,17 @@ Tab already sits on the Cursor layer, so the switcher menu stays open while
 the chord is held. **Smart parens** (`(`/`)` morphing to `<`/`>` under shift)
 are RMK forks.
 
-Still missing — all ten remaining gaps have the same cause:
+**World and Emoji are ported too**, via a native codepoint-input feature added
+to RMK for this (`fold/unicode-input`). ZMK spends one generated macro per
+character, which does not fit RMK's much smaller macro space; instead a
+`UNICODE(n)` action indexes a flash-resident table of 138 codepoints, and the
+host-specific spelling (IBus, macOS Unicode Hex Input, WinCompose) is chosen at
+runtime and persisted. Sunaku's shift-morphed variants become 46 forks.
 
-- **World and Emoji layers (unicode).** ZMK implements these as hundreds of
-  generated macros, one per codepoint. RMK's default macro space is 256 bytes,
-  so the approach does not transfer; it needs a native codepoint-input feature
-  in RMK rather than a configuration change. Their access keys fall back to
-  plain shifts and the 👍/👎 keys are unbound.
+Only **three** bindings remain unported: the emoji skin-tone, hair-style and
+gender-sign presets, which are multi-codepoint sequences (a base character plus
+a modifier or ZWJ joiner) and the codepoint table stores one codepoint per
+entry.
 
 Two approximations worth knowing about. Sunaku has four mouse speeds (normal,
 slow, fast, warp) and RMK has three acceleration levels, so **warp and fast
@@ -130,8 +134,8 @@ carries a lighting compositor that keeps several copies of its scene tables
 (live, staging, split replica, and queued command payloads).
 
 Concretely, on the central half: a layer costs about 580 bytes of RAM, so this
-repository's 16 layers cost roughly 9 KB, and the 28 combos cost under 600
-bytes. Layers and combos are cheap. Static RAM currently sits near 151 KB of
+repository's 16 layers cost roughly 9 KB, and the 36 combos cost under 800
+bytes. Layers and combos are cheap. Static RAM currently sits near 158 KB of
 the 255 KB region — most of the headroom is consumed not by this keymap but by
 the firmware's own compile-time table sizes (`morse_max_num`, `combo_max_num`,
 `macro_space_size`), which it deliberately oversizes so a layout imported from

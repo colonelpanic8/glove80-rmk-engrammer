@@ -18,6 +18,8 @@ manufacturer = "MoErgo"
 chip = "nrf52840"
 
 [rmk]
+# Two smart-paren forks plus one per shift-morphed World/Emoji key.
+fork_max_num = 48
 # Named morse profiles below plus slack for runtime additions.
 morse_profile_max_num = 8
 # Four key-selectable BLE profile slots. The USER id map shifts with this
@@ -36,7 +38,7 @@ split_central_max_latency_battery = 1
 # fit only the keymap below. Sized for a large imported layout instead:
 # TailorKey v5.2 Bilateral lands at 59 morses, 20 combos and six short macros.
 morse_max_num = 128
-combo_max_num = 32
+combo_max_num = 36
 macro_space_size = 512
 
 [layout]
@@ -95,8 +97,8 @@ No No No No No No No No No No
 No Kc1 Kc2 Kc3 Kc4 Kc5 Kc6 Kc7 Kc8 Kc9 Kc0 No
 No Q Y O U Equal X L D P Z No
 B MT(C, LGui, pinky) MT(I, LAlt, ringy) MT(A, LCtrl, middy) MT(E, LShift, index) Minus K MT(H, LShift, index) MT(T, LCtrl, middy) MT(N, LAlt, ringy) MT(S, LGui, pinky) W
-TH(OSM(LShift), LShift, sticky) Quote Comma Dot Semicolon Slash LT(8, Escape, thumb) LT(12, Insert, thumb) PageUp No LT(12, Delete, thumb) LT(11, Enter, thumb) J M G F V TH(OSM(RShift), RShift, sticky)
-MO(13) Backslash WM(Kc9, LShift) WM(Kc0, LShift) TH(OSM(LShift), LShift, sticky) LT(6, Space, thumb) LT(7, Tab, thumb) PageDown No LT(10, Backspace, thumb) LT(9, R, space) TH(OSM(RShift), RShift, sticky) LeftBracket RightBracket Grave MO(13)
+TH(OSM(LShift), LShift, sticky) Quote Comma Dot Semicolon Slash LT(8, Escape, thumb) LT(12, Insert, thumb) PageUp MouseWheelUp LT(12, Delete, thumb) LT(11, Enter, thumb) J M G F V TH(OSM(RShift), RShift, sticky)
+MO(13) Backslash WM(Kc9, LShift) WM(Kc0, LShift) LT(14, OSM(LShift), thumb) LT(6, Space, thumb) LT(7, Tab, thumb) PageDown MouseWheelDown LT(10, Backspace, thumb) LT(9, R, space) LT(15, OSM(RShift), thumb) LeftBracket RightBracket Grave MO(13)
 """
 
 [[keymap.layer]]
@@ -106,8 +108,8 @@ No No No No No No No No No No
 No Kc1 Kc2 Kc3 Kc4 Kc5 Kc6 Kc7 Kc8 Kc9 Kc0 No
 No Quote Comma Dot P Y F G C R L Slash
 Equal MT(A, LGui, pinky) MT(O, LAlt, ringy) MT(E, LCtrl, middy) MT(U, LShift, index) I D MT(H, LShift, index) MT(T, LCtrl, middy) MT(N, LAlt, ringy) MT(S, LGui, pinky) Minus
-TH(OSM(LShift), LShift, sticky) Semicolon Q J K X LT(8, Escape, thumb) MO(12) PageUp No LT(12, Insert, thumb) LT(11, Enter, thumb) B M W V Z TH(OSM(RShift), RShift, sticky)
-MO(13) Backslash WM(Kc9, LShift) WM(Kc0, LShift) TH(OSM(LShift), LShift, sticky) LT(6, Backspace, thumb) LT(7, Delete, thumb) PageDown No LT(10, Tab, thumb) LT(9, Space, space) TH(OSM(RShift), RShift, sticky) LeftBracket RightBracket Grave MO(13)
+TH(OSM(LShift), LShift, sticky) Semicolon Q J K X LT(8, Escape, thumb) MO(12) PageUp MouseWheelUp LT(12, Insert, thumb) LT(11, Enter, thumb) B M W V Z TH(OSM(RShift), RShift, sticky)
+MO(13) Backslash WM(Kc9, LShift) WM(Kc0, LShift) LT(14, OSM(LShift), thumb) LT(6, Backspace, thumb) LT(7, Delete, thumb) PageDown MouseWheelDown LT(10, Tab, thumb) LT(9, Space, space) LT(15, OSM(RShift), thumb) LeftBracket RightBracket Grave MO(13)
 """
 
 [[keymap.layer]]
@@ -117,8 +119,8 @@ No No No No No No No No No No
 No Kc1 Kc2 Kc3 Kc4 Kc5 Kc6 Kc7 Kc8 Kc9 Kc0 No
 No Q W F P G J L U Y Semicolon Minus
 Equal MT(A, LGui, pinky) MT(R, LAlt, ringy) MT(S, LCtrl, middy) MT(T, LShift, index) D H MT(N, LShift, index) MT(E, LCtrl, middy) MT(I, LAlt, ringy) MT(O, LGui, pinky) Quote
-TH(OSM(LShift), LShift, sticky) Z X C V B LT(8, Escape, thumb) MO(12) PageUp No LT(12, Insert, thumb) LT(11, Enter, thumb) K M Comma Dot Slash TH(OSM(RShift), RShift, sticky)
-MO(13) Backslash WM(Kc9, LShift) WM(Kc0, LShift) TH(OSM(LShift), LShift, sticky) LT(6, Backspace, thumb) LT(7, Delete, thumb) PageDown No LT(10, Tab, thumb) LT(9, Space, space) TH(OSM(RShift), RShift, sticky) LeftBracket RightBracket Grave MO(13)
+TH(OSM(LShift), LShift, sticky) Z X C V B LT(8, Escape, thumb) MO(12) PageUp MouseWheelUp LT(12, Insert, thumb) LT(11, Enter, thumb) K M Comma Dot Slash TH(OSM(RShift), RShift, sticky)
+MO(13) Backslash WM(Kc9, LShift) WM(Kc0, LShift) LT(14, OSM(LShift), thumb) LT(6, Backspace, thumb) LT(7, Delete, thumb) PageDown MouseWheelDown LT(10, Tab, thumb) LT(9, Space, space) LT(15, OSM(RShift), thumb) LeftBracket RightBracket Grave MO(13)
 """
 
 [[keymap.layer]]
@@ -128,8 +130,8 @@ No No No No No No No No No No
 No Kc1 Kc2 Kc3 Kc4 Kc5 Kc6 Kc7 Kc8 Kc9 Kc0 No
 No Q W E R T Y U I O P Minus
 Equal MT(A, LGui, pinky) MT(S, LAlt, ringy) MT(D, LCtrl, middy) MT(F, LShift, index) G H MT(J, LShift, index) MT(K, LCtrl, middy) MT(L, LAlt, ringy) MT(Semicolon, LGui, pinky) Quote
-TH(OSM(LShift), LShift, sticky) Z X C V B LT(8, Escape, thumb) MO(12) PageUp No LT(12, Insert, thumb) LT(11, Enter, thumb) N M Comma Dot Slash TH(OSM(RShift), RShift, sticky)
-MO(13) Backslash WM(Kc9, LShift) WM(Kc0, LShift) TH(OSM(LShift), LShift, sticky) LT(6, Backspace, thumb) LT(7, Delete, thumb) PageDown No LT(10, Tab, thumb) LT(9, Space, space) TH(OSM(RShift), RShift, sticky) LeftBracket RightBracket Grave MO(13)
+TH(OSM(LShift), LShift, sticky) Z X C V B LT(8, Escape, thumb) MO(12) PageUp MouseWheelUp LT(12, Insert, thumb) LT(11, Enter, thumb) N M Comma Dot Slash TH(OSM(RShift), RShift, sticky)
+MO(13) Backslash WM(Kc9, LShift) WM(Kc0, LShift) LT(14, OSM(LShift), thumb) LT(6, Backspace, thumb) LT(7, Delete, thumb) PageDown MouseWheelDown LT(10, Tab, thumb) LT(9, Space, space) LT(15, OSM(RShift), thumb) LeftBracket RightBracket Grave MO(13)
 """
 
 [[keymap.layer]]
@@ -228,7 +230,7 @@ No No No No No No No No No No No No
 No Kp1 Kp2 Kp3 Kp4 Kp5 Kp6 Kp7 Kp8 Kp9 Kp0 No
 No OSM(LGui) OSM(LAlt) OSM(LCtrl) OSM(LShift) KpMinus KpSlash OSM(LShift) OSM(LCtrl) OSM(LAlt) OSM(LGui) No
 No WM(Kc9, LShift) KpComma KpDot WM(Kc0, LShift) KpPlus TG(8) No RAlt RAlt No TG(11) KpAsterisk NumLock Clear KpEqual KpEnter No
-No No No No No TG(6) TG(7) No No TG(10) TG(9) No No No No No
+No No No No TG(14) TG(6) TG(7) No No TG(10) TG(9) TG(15) No No No No
 """
 
 [[keymap.layer]]
@@ -243,6 +245,28 @@ No No No No No No No No No No No No
 Bootloader OutputModeCycle BacklightDown BacklightUp No No No No No No No User12
 Reboot No RgbTog RgbModeForward RgbHui No OutputUsb No No No No No No No No No No Reboot
 No No No No No User0 User1 User2 User3 No No No No No TG(4) TG(5)
+"""
+
+[[keymap.layer]]
+name = "Emoji"
+keys = """
+UNICODE(0) UNICODE(1) UNICODE(2) UNICODE(3) UNICODE(4) UNICODE(5) UNICODE(7) UNICODE(9) UNICODE(11) UNICODE(12)
+UNICODE(13) UNICODE(14) UNICODE(15) UNICODE(16) UNICODE(17) UNICODE(18) UNICODE(20) UNICODE(22) UNICODE(24) UNICODE(26) UNICODE(28) UNICODE(30)
+UNICODE(31) UNICODE(32) UNICODE(33) UNICODE(34) UNICODE(35) UNICODE(36) UNICODE(38) UNICODE(40) UNICODE(42) UNICODE(44) UNICODE(46) UNICODE(48)
+UNICODE(49) No No No OSM(LShift) UNICODE(50) UNICODE(52) UNICODE(54) UNICODE(56) UNICODE(58) UNICODE(60) UNICODE(62)
+UNICODE(63) UNICODE(64) UNICODE(65) UNICODE(66) UNICODE(67) UNICODE(68) UNICODE(69) UNICODE(70) UNICODE(71) UNICODE(73) UNICODE(74) UNICODE(76) UNICODE(77) UNICODE(78) UNICODE(79) UNICODE(80) UNICODE(81) UNICODE(83)
+UNICODE(85) UNICODE(87) UNICODE(88) UNICODE(89) TG(14) UNICODE(90) UNICODE(91) UNICODE(92) UNICODE(94) UNICODE(96) UNICODE(98) UNICODE(99) UNICODE(100) UNICODE(101) UNICODE(102) UNICODE(103)
+"""
+
+[[keymap.layer]]
+name = "World"
+keys = """
+No No No No No No No No No No
+No No No No No No No No No No No No
+No No UNICODE(105) UNICODE(107) UNICODE(109) UNICODE(111) No No OSM(LAlt) OSM(RAlt) No No
+No UNICODE(113) UNICODE(115) UNICODE(117) UNICODE(119) UNICODE(121) No OSM(LShift) OSM(LCtrl) OSM(RCtrl) OSM(RShift) No
+UNICODE(123) UNICODE(125) UNICODE(127) UNICODE(129) UNICODE(131) UNICODE(133) No No No No No No No No No No No No
+UNICODE(135) UNICODE(137) No No No No No No No No No TG(15) No No No No
 """
 
 # Behaviors ported from sunaku's "Glorious Engrammer" (difficulty level 0,
@@ -369,12 +393,15 @@ combos = [
   { actions = ["PageUp", "PageDown"], output = "LM(6, LGui)", layer = 0 },
   { actions = ["LT(11, Enter, thumb)", "LT(9, R, space)"], output = "MOD(LGui | LAlt | LCtrl | LShift)" },
   { actions = ["LT(12, Delete, thumb)", "LT(10, Backspace, thumb)"], output = "MOD(LAlt | LCtrl | LShift)" },
+  { actions = ["MouseWheelUp", "MouseWheelDown"], output = "MOD(LCtrl | LShift)", layer = 0 },
   { actions = ["LT(8, Escape, thumb)", "LT(7, Tab, thumb)"], output = "TH(OSM(LShift), LShift, sticky)" },
   { actions = ["LT(11, Enter, thumb)", "LT(10, Backspace, thumb)"], output = "TH(OSM(RShift), RShift, sticky)" },
   { actions = ["LT(6, Space, thumb)", "LT(7, Tab, thumb)"], output = "CapsWordToggle" },
   { actions = ["LT(9, R, space)", "LT(10, Backspace, thumb)"], output = "CapsWordToggle" },
   { actions = ["LT(12, Insert, thumb)", "PageDown"], output = "CapsLock" },
+  { actions = ["LT(12, Delete, thumb)", "MouseWheelDown"], output = "CapsLock" },
   { actions = ["LT(7, Tab, thumb)", "PageDown"], output = "MO(4)" },
+  { actions = ["LT(10, Backspace, thumb)", "MouseWheelDown"], output = "MO(4)" },
   { actions = ["LT(8, Escape, thumb)", "MO(12)"], output = "OSM(RAlt)" },
   { actions = ["LT(11, Enter, thumb)", "LT(12, Insert, thumb)"], output = "OSM(RAlt)" },
   { actions = ["LT(8, Escape, thumb)", "LT(6, Backspace, thumb)"], output = "LM(6, LAlt)" },
@@ -382,21 +409,78 @@ combos = [
   { actions = ["PageUp", "PageDown"], output = "LM(6, LGui)", layer = 1 },
   { actions = ["LT(11, Enter, thumb)", "LT(9, Space, space)"], output = "MOD(LGui | LAlt | LCtrl | LShift)" },
   { actions = ["LT(12, Insert, thumb)", "LT(10, Tab, thumb)"], output = "MOD(LAlt | LCtrl | LShift)" },
+  { actions = ["MouseWheelUp", "MouseWheelDown"], output = "MOD(LCtrl | LShift)", layer = 1 },
   { actions = ["LT(8, Escape, thumb)", "LT(7, Delete, thumb)"], output = "TH(OSM(LShift), LShift, sticky)" },
   { actions = ["LT(11, Enter, thumb)", "LT(10, Tab, thumb)"], output = "TH(OSM(RShift), RShift, sticky)" },
   { actions = ["LT(6, Backspace, thumb)", "LT(7, Delete, thumb)"], output = "CapsWordToggle" },
   { actions = ["LT(9, Space, space)", "LT(10, Tab, thumb)"], output = "CapsWordToggle" },
   { actions = ["MO(12)", "PageDown"], output = "CapsLock" },
+  { actions = ["LT(12, Insert, thumb)", "MouseWheelDown"], output = "CapsLock" },
   { actions = ["LT(7, Delete, thumb)", "PageDown"], output = "MO(4)" },
+  { actions = ["LT(10, Tab, thumb)", "MouseWheelDown"], output = "MO(4)" },
   { actions = ["PageUp", "PageDown"], output = "LM(6, LGui)", layer = 2 },
+  { actions = ["MouseWheelUp", "MouseWheelDown"], output = "MOD(LCtrl | LShift)", layer = 2 },
   { actions = ["PageUp", "PageDown"], output = "LM(6, LGui)", layer = 3 },
+  { actions = ["MouseWheelUp", "MouseWheelDown"], output = "MOD(LCtrl | LShift)", layer = 3 },
 ]
 
 [behavior.fork]
 forks = [
   { trigger = "WM(Kc9, LShift)", negative_output = "WM(Kc9, LShift)", positive_output = "WM(Comma, LShift)", match_any = "LShift | RShift" },
   { trigger = "WM(Kc0, LShift)", negative_output = "WM(Kc0, LShift)", positive_output = "WM(Dot, LShift)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(105)", negative_output = "UNICODE(105)", positive_output = "UNICODE(104)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(107)", negative_output = "UNICODE(107)", positive_output = "UNICODE(106)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(109)", negative_output = "UNICODE(109)", positive_output = "UNICODE(108)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(11)", negative_output = "UNICODE(11)", positive_output = "UNICODE(10)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(111)", negative_output = "UNICODE(111)", positive_output = "UNICODE(110)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(113)", negative_output = "UNICODE(113)", positive_output = "UNICODE(112)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(115)", negative_output = "UNICODE(115)", positive_output = "UNICODE(114)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(117)", negative_output = "UNICODE(117)", positive_output = "UNICODE(116)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(119)", negative_output = "UNICODE(119)", positive_output = "UNICODE(118)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(121)", negative_output = "UNICODE(121)", positive_output = "UNICODE(120)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(123)", negative_output = "UNICODE(123)", positive_output = "UNICODE(122)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(125)", negative_output = "UNICODE(125)", positive_output = "UNICODE(124)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(127)", negative_output = "UNICODE(127)", positive_output = "UNICODE(126)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(129)", negative_output = "UNICODE(129)", positive_output = "UNICODE(128)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(131)", negative_output = "UNICODE(131)", positive_output = "UNICODE(130)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(133)", negative_output = "UNICODE(133)", positive_output = "UNICODE(132)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(135)", negative_output = "UNICODE(135)", positive_output = "UNICODE(134)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(137)", negative_output = "UNICODE(137)", positive_output = "UNICODE(136)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(20)", negative_output = "UNICODE(20)", positive_output = "UNICODE(19)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(22)", negative_output = "UNICODE(22)", positive_output = "UNICODE(21)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(24)", negative_output = "UNICODE(24)", positive_output = "UNICODE(23)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(26)", negative_output = "UNICODE(26)", positive_output = "UNICODE(25)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(28)", negative_output = "UNICODE(28)", positive_output = "UNICODE(27)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(30)", negative_output = "UNICODE(30)", positive_output = "UNICODE(29)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(38)", negative_output = "UNICODE(38)", positive_output = "UNICODE(37)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(40)", negative_output = "UNICODE(40)", positive_output = "UNICODE(39)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(42)", negative_output = "UNICODE(42)", positive_output = "UNICODE(41)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(44)", negative_output = "UNICODE(44)", positive_output = "UNICODE(43)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(46)", negative_output = "UNICODE(46)", positive_output = "UNICODE(45)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(48)", negative_output = "UNICODE(48)", positive_output = "UNICODE(47)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(52)", negative_output = "UNICODE(52)", positive_output = "UNICODE(51)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(54)", negative_output = "UNICODE(54)", positive_output = "UNICODE(53)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(56)", negative_output = "UNICODE(56)", positive_output = "UNICODE(55)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(58)", negative_output = "UNICODE(58)", positive_output = "UNICODE(57)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(60)", negative_output = "UNICODE(60)", positive_output = "UNICODE(59)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(62)", negative_output = "UNICODE(62)", positive_output = "UNICODE(61)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(7)", negative_output = "UNICODE(7)", positive_output = "UNICODE(6)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(73)", negative_output = "UNICODE(73)", positive_output = "UNICODE(72)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(76)", negative_output = "UNICODE(76)", positive_output = "UNICODE(75)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(83)", negative_output = "UNICODE(83)", positive_output = "UNICODE(82)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(85)", negative_output = "UNICODE(85)", positive_output = "UNICODE(84)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(87)", negative_output = "UNICODE(87)", positive_output = "UNICODE(86)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(9)", negative_output = "UNICODE(9)", positive_output = "UNICODE(8)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(94)", negative_output = "UNICODE(94)", positive_output = "UNICODE(93)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(96)", negative_output = "UNICODE(96)", positive_output = "UNICODE(95)", match_any = "LShift | RShift" },
+  { trigger = "UNICODE(98)", negative_output = "UNICODE(98)", positive_output = "UNICODE(97)", match_any = "LShift | RShift" },
 ]
+
+# Codepoints for the World and Emoji layers, read out of sunaku's ZMK
+# behaviors. The table lives in flash; only the index is in the keymap.
+[behavior.unicode]
+default_mode = "linux"
+codepoints = ["2601", "1F325", "26C5", "1F324", "2600", "1F311", "1F312", "1F318", "1F313", "1F317", "1F314", "1F316", "1F315", "1F308", "1F3FB", "1F3FC", "1F3FD", "1F3FE", "1F3FF", "1F973", "1F389", "1F970", "2764", "1F30A", "1F525", "1F3CB", "1F4AA", "1F939", "1F9D7", "1F97C", "1F913", "2B05", "1F9B2", "1F9B0", "1F9B1", "1F9B3", "27A1", "1F923", "1F602", "1F643", "1F642", "1F60D", "1F929", "1F61C", "1F609", "1F631", "1F628", "1F635", "1F92F", "2642", "2640", "1F44B", "1FAF0", "1F60E", "1F44C", "1FAE1", "1F64F", "1F630", "1F605", "1F622", "1F61E", "1F9D0", "1F914", "1F474", "1F468", "1F466", "1F467", "1F469", "1F475", "1F3D9", "1F307", "1F303", "1F9D9", "1FA84", "1F680", "1F31F", "2728", "1F481", "1F646", "1F647", "1F64B", "1F645", "1F926", "1F937", "1F3B2", "1F3AF", "1F4C9", "1F4C8", "1F476", "1F37C", "200D", "1F305", "1F304", "1F44F", "1F64C", "1FAF5", "261D", "1F44E", "1F44D", "2705", "1F4AF", "26A0", "274C", "2753", "00DD", "00FD", "00D2", "00F3", "00D9", "00FA", "03C0", "00B0", "00B5", "00E7", "00CC", "00ED", "00C0", "00E1", "00C8", "00E9", "2014", "2013", "20BF", "0024", "0060", "2039", "00B6", "00A7", "00AA", "00BA", "0021", "00A1", "003F", "00BF", "00AE", "00A9", "00B4", "203A"]
 
 # Each half's Reactive-lighting key-hit processor subscribes in addition to
 # RMK's base consumers. Split and BLE feature additions are accounted for

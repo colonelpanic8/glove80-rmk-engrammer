@@ -18,6 +18,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# Populated during generation: the codepoint tables and the shift-morph forks
+# the World and Emoji layers need.
+UNI = None
+SHIFT_FORKS = {}
 SUBMODULE_TOML = ROOT / "dependencies/glove80-rmk/crates/glove80-rmk/keyboard.toml"
 VENDOR_JSON = ROOT / "vendor/sunaku-keymap.json"
 OUT = ROOT / "keyboard.toml"
@@ -29,8 +33,11 @@ LAYERS = [
     "Cursor", "Number", "Function", "Symbol", "Mouse", "System", "Lower",
 ]
 MAGIC = 13  # hand-written below
+EMOJI, WORLD = 14, 15
 NUM_LAYERS = 16
 LAYER_INDEX = {name: i for i, name in enumerate(LAYERS)}
+LAYER_INDEX["Emoji"] = EMOJI
+LAYER_INDEX["World"] = WORLD
 
 # Dropped sunaku layers and their substitutions when referenced.
 DROPPED_MO = {  # &mo LAYER_x -> replacement action
@@ -39,8 +46,8 @@ DROPPED_MO = {  # &mo LAYER_x -> replacement action
     # RMK has three acceleration levels, sunaku has four speeds; warp and
     # fast both land on the fastest one.
     "Mouse_warp": "MouseAccel2",
-    "Emoji": "No",
-    "World": "No",
+    "Emoji": f"MO({EMOJI})",
+    "World": f"MO({WORLD})",
     "Typing": "MO(4)",
     "macOS_left": "No",
     "macOS_right": "No",
@@ -320,8 +327,19 @@ def translate(binding, layer_names, base_layer=None, index=None):
         # Partial: this fires Alt+SysRq but cannot hold Alt across the
         # following REISUB keys, which needs ZMK's macro_pause_for_release.
         return "WM(PrintScreen, LAlt)"
-    if head in ("&thums_up", "&thums_down"):
-        return "No"  # emoji; needs unicode firmware support
+    # "thums" is thumb-scroll, not a thumbs-up emoji: sunaku defines these as
+    # `msc MOVE_Y(...)`, a mouse scroll under the thumb.
+    if head == "&thums_up":
+        return "MouseWheelUp"
+    if head == "&thums_down":
+        return "MouseWheelDown"
+    if head.startswith(("&emoji_", "&world_")):
+        action, alt = UNI.action(head[1:])
+        if action is None:
+            return "No"
+        if alt is not None:
+            SHIFT_FORKS[action] = alt
+        return action
     raise ValueError(f"unmapped behavior {' '.join(toks)}")
 
 
@@ -561,6 +579,66 @@ macros = [
 '''
 
 
+class Unicode:
+    """Sunaku's World and Emoji characters, read out of his ZMK behaviors.
+
+    Every character reaches ZMK through a `UNICODE(<name>_macro, /* c */ ...)`
+    definition, and the layers reference those through `zmk,behavior-mod-morph`
+    trees that pick a variant from the held modifiers. Only the unshifted and
+    shifted ends of each tree are taken here; see README.md for what that drops.
+    """
+
+    def __init__(self, dtsi):
+        self.chars = dict(
+            re.findall(r"UNICODE\((\w+)_macro,\s*/\*\s*(\S+?)\s*\*/", dtsi)
+        )
+        # Match each `name: label { ... };` block on its own so a greedy body
+        # cannot swallow the next definition's bindings.
+        self.morphs = {}
+        for block in re.finditer(r"(\w+):\s*\w+\s*\{([^{}]*)\};", dtsi, re.S):
+            name, body = block.group(1), block.group(2)
+            if "mod-morph" not in body:
+                continue
+            pair = re.search(r"bindings\s*=\s*<&(\w+)>\s*,\s*<&(\w+)>\s*;", body)
+            mods = re.search(r"mods\s*=\s*<([^;]*)>\s*;", body)
+            if pair and mods:
+                self.morphs[name] = (pair.group(1), pair.group(2), mods.group(1))
+        self.table = []
+
+    def resolve(self, name, shifted, depth=0):
+        """The character `name` produces, with or without shift held."""
+        if depth > 12:
+            return None
+        if name in self.chars:
+            # Drop variation selectors: the feature stores one codepoint per
+            # entry, and the selector only picks emoji over text presentation.
+            body = [c for c in self.chars[name] if ord(c) != 0xFE0F]
+            return body[0] if len(body) == 1 else None
+        if name in self.morphs:
+            a, b, mods = self.morphs[name]
+            takes_shift = "SFT" in mods or "SHIFT" in mods
+            return self.resolve(b if (shifted and takes_shift) else a, shifted, depth + 1)
+        return None
+
+    def intern(self, char):
+        """Index of `char` in the generated table, adding it if new."""
+        cp = f"{ord(char):04X}"
+        if cp not in self.table:
+            self.table.append(cp)
+        return self.table.index(cp)
+
+    def action(self, name):
+        """`UNICODE(n)` for `name`, plus a shifted variant to fork to."""
+        plain = self.resolve(name, False)
+        if plain is None:
+            return None, None
+        shifted = self.resolve(name, True)
+        alt = None
+        if shifted is not None and shifted != plain:
+            alt = f"UNICODE({self.intern(shifted)})"
+        return f"UNICODE({self.intern(plain)})", alt
+
+
 def ensure_rmk_setting(prelude, key, minimum, comment):
     """Guarantee `[rmk] key` is present and at least `minimum`.
 
@@ -593,6 +671,8 @@ def main():
     base = SUBMODULE_TOML.read_text()
     data = json.loads(VENDOR_JSON.read_text())
     layer_names = data["layer_names"]
+    global UNI
+    UNI = Unicode(data["custom_defined_behaviors"])
 
     # Split the base config around its keymap section: everything before
     # `[keymap]` is hardware prelude, everything from the first `[event.` on
@@ -623,6 +703,9 @@ def main():
         bindings = data["layers"][layer_names.index(name)]
         keymap.append(render_layer(name, bindings, layer_names, base_layer))
     keymap.append(MAGIC_LAYER)
+    for name in ("Emoji", "World"):
+        bindings = data["layers"][layer_names.index(name)]
+        keymap.append(render_layer(name, bindings, layer_names, base_layer))
 
     n_combos, combos = build_combos(data, layer_names, base_layer)
     prelude = ensure_rmk_setting(
@@ -630,10 +713,30 @@ def main():
         "# Every combo below is a two-key thumb chord.",
     )
 
+    forks = FORKS.rstrip()[:-2] + "".join(
+        f'\n  {{ trigger = "{t}", negative_output = "{t}", '
+        f'positive_output = "{p}", match_any = "LShift | RShift" }},'
+        for t, p in sorted(SHIFT_FORKS.items())
+    ) + "\n]\n"
+    prelude = ensure_rmk_setting(
+        prelude, "fork_max_num", 2 + len(SHIFT_FORKS),
+        "# Two smart-paren forks plus one per shift-morphed World/Emoji key.",
+    )
+
+    codepoints = ", ".join(f'"{c}"' for c in UNI.table)
+    unicode_cfg = (
+        "# Codepoints for the World and Emoji layers, read out of sunaku's ZMK\n"
+        "# behaviors. The table lives in flash; only the index is in the keymap.\n"
+        "[behavior.unicode]\n"
+        'default_mode = "linux"\n'
+        f"codepoints = [{codepoints}]\n"
+    )
+
     out = (prelude + "\n".join(keymap) + "\n" + BEHAVIOR + "\n"
-           + combos + "\n" + FORKS + "\n" + tail)
+           + combos + "\n" + forks + "\n" + unicode_cfg + "\n" + tail)
     OUT.write_text(out)
-    print(f"wrote {OUT} ({len(out.splitlines())} lines, {n_combos} combos)")
+    print(f"wrote {OUT} ({len(out.splitlines())} lines, {n_combos} combos, "
+          f"{len(UNI.table)} codepoints, {len(SHIFT_FORKS)} shift forks)")
 
 
 if __name__ == "__main__":
