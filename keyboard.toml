@@ -27,7 +27,7 @@ ble_profiles_num = 4
 morse_profile_max_num = 8
 # Every ported combo is a two-key thumb chord; the narrower length
 # keeps the combo table's per-entry cost down.
-combo_max_num = 25
+combo_max_num = 28
 combo_max_length = 2
 # The right half carries both input and replicated lighting state over the
 # split link. On USB power attend every 7.5 ms event; on battery allow one
@@ -362,7 +362,7 @@ combos = [
   { actions = ["LT(11, Enter, thumb)", "LT(12, Delete, thumb)"], output = "OSM(RAlt)" },
   { actions = ["LT(8, Escape, thumb)", "LT(6, Space, thumb)"], output = "LM(6, LAlt)" },
   { actions = ["LT(12, Insert, thumb)", "LT(7, Tab, thumb)"], output = "LM(6, LCtrl)" },
-  { actions = ["PageUp", "PageDown"], output = "LM(6, LGui)" },
+  { actions = ["PageUp", "PageDown"], output = "LM(6, LGui)", layer = 0 },
   { actions = ["LT(11, Enter, thumb)", "LT(9, R, space)"], output = "MOD(LGui | LAlt | LCtrl | LShift)" },
   { actions = ["LT(12, Delete, thumb)", "LT(10, Backspace, thumb)"], output = "MOD(LAlt | LCtrl | LShift)" },
   { actions = ["LT(8, Escape, thumb)", "LT(7, Tab, thumb)"], output = "TH(OSM(LShift), LShift, sticky)" },
@@ -375,6 +375,7 @@ combos = [
   { actions = ["LT(11, Enter, thumb)", "LT(12, Insert, thumb)"], output = "OSM(RAlt)" },
   { actions = ["LT(8, Escape, thumb)", "LT(6, Backspace, thumb)"], output = "LM(6, LAlt)" },
   { actions = ["MO(12)", "LT(7, Delete, thumb)"], output = "LM(6, LCtrl)" },
+  { actions = ["PageUp", "PageDown"], output = "LM(6, LGui)", layer = 1 },
   { actions = ["LT(11, Enter, thumb)", "LT(9, Space, space)"], output = "MOD(LGui | LAlt | LCtrl | LShift)" },
   { actions = ["LT(12, Insert, thumb)", "LT(10, Tab, thumb)"], output = "MOD(LAlt | LCtrl | LShift)" },
   { actions = ["LT(8, Escape, thumb)", "LT(7, Delete, thumb)"], output = "TH(OSM(LShift), LShift, sticky)" },
@@ -383,6 +384,8 @@ combos = [
   { actions = ["LT(9, Space, space)", "LT(10, Tab, thumb)"], output = "CapsWordToggle" },
   { actions = ["MO(12)", "PageDown"], output = "CapsLock" },
   { actions = ["LT(7, Delete, thumb)", "PageDown"], output = "MO(4)" },
+  { actions = ["PageUp", "PageDown"], output = "LM(6, LGui)", layer = 2 },
+  { actions = ["PageUp", "PageDown"], output = "LM(6, LGui)", layer = 3 },
 ]
 
 [behavior.fork]

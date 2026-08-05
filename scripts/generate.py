@@ -379,8 +379,22 @@ def build_combos(data, layer_names, base_layer):
     bindings differ between Enthium and the other base layouts, so a combo is
     emitted per distinct action pair and deduplicated.
     """
+    bases = ("Enthium", "Dvorak", "Colemak", "QWERTY")
+
+    # A combo is global unless its two actions also sit together on a layer
+    # that is not a base layout, where the chord would misfire. Most pairs are
+    # layer-taps unique to the thumb cluster; the plain-keycode ones are not.
+    elsewhere = set()
+    for name in LAYERS:
+        if name in bases:
+            continue
+        src = data["layers"][layer_names.index(name)]
+        elsewhere |= {
+            translate(b, layer_names, base_layer, i) for i, b in enumerate(src)
+        }
+
     seen, out = set(), []
-    for name in ("Enthium", "Dvorak", "Colemak", "QWERTY"):
+    for name in bases:
         src = data["layers"][layer_names.index(name)]
         for hand, a, b, output in COMBOS:
             for side in (["L", "R"] if hand is None else [hand]):
@@ -391,13 +405,15 @@ def build_combos(data, layer_names, base_layer):
                 )
                 if any(p in ("No", "_") for p in pair):
                     continue
-                key = (pair, output)
+                scoped = all(p in elsewhere for p in pair)
+                layer = f", layer = {LAYER_INDEX[name]}" if scoped else ""
+                key = (pair, output, layer)
                 if key in seen:
                     continue
                 seen.add(key)
                 actions = ", ".join(f'"{p}"' for p in pair)
                 out.append(
-                    f'  {{ actions = [{actions}], output = "{output}" }},'
+                    f'  {{ actions = [{actions}], output = "{output}"{layer} }},'
                 )
     body = "\n".join(out)
     return len(out), f"[behavior.combo]\ncombos = [\n{body}\n]\n"
