@@ -1,0 +1,109 @@
+name: Check keymap and publish firmware
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  generated:
+    name: Check keyboard.toml is current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: cachix/install-nix-action@v25
+      # keyboard.toml is generated from the vendored keymap and the submodule's
+      # hardware definition. A stale committed copy is the failure mode this
+      # repository is most exposed to, since the firmware builds from the file
+      # rather than from the generator.
+      - name: Regenerate and confirm no drift
+        run: |
+          nix develop --command just generate
+          git diff --exit-code -- keyboard.toml
+
+  firmware:
+    name: Build configured firmware
+    needs: generated
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: cachix/install-nix-action@v25
+      - name: Build both firmware halves
+        run: nix develop path:./dependencies/glove80-rmk --command just firmware
+      - name: Upload firmware bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: glove80-rmk-engrammer-firmware
+          path: dependencies/glove80-rmk/dist/
+
+  release:
+    name: Publish firmware release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: firmware
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Two commits landing together would otherwise race for the same calendar
+    # version, and the loser's `gh release create` would fail on the taken tag.
+    concurrency:
+      group: release-master
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download firmware bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: glove80-rmk-engrammer-firmware
+          path: dist
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Re-running a published commit must land back on its own release
+          # instead of minting a second version for identical firmware.
+          tag="$(git tag --points-at "${GITHUB_SHA}" --list 'v*' | head -1)"
+          if [ -z "${tag}" ]; then
+            day="$(git show -s --format=%cd --date=format-local:%Y.%m.%d "${GITHUB_SHA}")"
+            build=1
+            while git rev-parse -q --verify "refs/tags/v${day}.${build}" >/dev/null; do
+              build=$((build + 1))
+            done
+            tag="v${day}.${build}"
+          fi
+          title="Glorious Engrammer firmware ${tag#v}"
+
+          previous="$(git describe --tags --abbrev=0 "${GITHUB_SHA}^" 2>/dev/null || true)"
+          if [ -n "${previous}" ]; then
+            changes="$(git log --reverse --pretty='- %s' "${previous}..${GITHUB_SHA}")"
+          else
+            changes="$(git log --reverse --pretty='- %s' -20 "${GITHUB_SHA}")"
+          fi
+          {
+            echo "## Changes"
+            echo
+            echo "${changes:-- No commits since the previous release.}"
+          } > release-notes.md
+
+          if gh release view "${tag}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${tag}" dist/* \
+              --clobber \
+              --repo "${GITHUB_REPOSITORY}"
+            gh release edit "${tag}" \
+              --latest \
+              --title "${title}" \
+              --notes-file release-notes.md \
+              --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create "${tag}" dist/* \
+              --latest \
+              --target "${GITHUB_SHA}" \
+              --title "${title}" \
+              --notes-file release-notes.md \
+              --repo "${GITHUB_REPOSITORY}"
+          fi
