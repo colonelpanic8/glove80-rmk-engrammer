@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate keyboard.toml from sunaku's Glorious Engrammer keymap data.
 
-Reads the Glove80 hardware definition from the glove80-rmk submodule's
+Reads the Glove80 hardware definition from the moergo-rmk submodule's
 keyboard.toml (so hardware facts stay in sync with the firmware) and the
 keymap from vendor/sunaku-keymap.json (sunaku/glove80-keymaps, ISC license),
 then writes keyboard.toml at the repository root.
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # the World and Emoji layers need.
 UNI = None
 SHIFT_FORKS = {}
-SUBMODULE_TOML = ROOT / "dependencies/glove80-rmk/crates/glove80-rmk/keyboard.toml"
+SUBMODULE_TOML = ROOT / "dependencies/moergo-rmk/crates/glove80-rmk/keyboard.toml"
 VENDOR_JSON = ROOT / "vendor/sunaku-keymap.json"
 OUT = ROOT / "keyboard.toml"
 
@@ -316,7 +316,7 @@ def translate(binding, layer_names, base_layer=None, index=None):
     if head.startswith("&bt_"):
         return f"User{int(head[4:])}"
     if head == "&bt":
-        return "No"  # bond management goes through glove80-control
+        return "No"  # bond management goes through moergo-control
     if head == "&out":
         return "OutputModeCycle"
     if head == "&parang_left":
@@ -455,7 +455,7 @@ forks = [
 
 MAGIC_LAYER = '''[[keymap.layer]]
 name = "Magic"
-# Board controls, kept from the glove80-rmk defaults: User0-3 select BLE
+# Board controls, kept from the Glove80 defaults: User0-3 select BLE
 # profile slots, User12 sends the right half to its bootloader, and the
 # number row persistently selects the default alpha layer.
 keys = """

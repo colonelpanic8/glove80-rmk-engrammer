@@ -10,7 +10,7 @@
   in {
     # Enough to regenerate keyboard.toml and read the built firmware's size.
     # Cross-compiling the firmware itself needs the toolchain pinned by the
-    # glove80-rmk submodule, so `just firmware` shells into that flake rather
+    # moergo-rmk submodule, so `just firmware` shells into that flake rather
     # than duplicating the pin here.
     devShells = forAllSystems (pkgs: {
       default = pkgs.mkShell {

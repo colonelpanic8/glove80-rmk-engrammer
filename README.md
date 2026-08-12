@@ -17,12 +17,12 @@ devicetree. This repository expresses the same keymap as a single
 keyboard.toml            # generated firmware configuration (the deliverable)
 scripts/generate.py      # generator: hardware definition + vendored keymap -> keyboard.toml
 vendor/sunaku-keymap.json  # sunaku's keymap, as exported by the Glove80 Layout Editor
-dependencies/glove80-rmk # Glove80 RMK firmware and the Rynk control CLI
+dependencies/moergo-rmk # MoErgo RMK firmware and the Rynk control CLI
 ```
 
 `keyboard.toml` is generated, not hand-maintained. It merges two sources: the
 Glove80 hardware definition (matrix, split topology, lighting topology) from
-`dependencies/glove80-rmk/crates/glove80-rmk/keyboard.toml`, so hardware facts
+`dependencies/moergo-rmk/crates/glove80-rmk/keyboard.toml`, so hardware facts
 stay in sync with the firmware, and the keymap from `vendor/sunaku-keymap.json`.
 
 ## Usage
@@ -31,11 +31,11 @@ stay in sync with the firmware, and the keymap from `vendor/sunaku-keymap.json`.
 git submodule update --init --recursive
 just generate   # regenerate keyboard.toml
 just check      # build the central half (fast config check)
-just firmware   # build and package both halves into dependencies/glove80-rmk/dist
+just firmware   # build and package both halves into dependencies/moergo-rmk/dist
 just size       # report flash/RAM section sizes
 ```
 
-Flashing and runtime configuration go through the `glove80-control` CLI in the
+Flashing and runtime configuration go through the `moergo-control` CLI in the
 firmware submodule. Keymap and lighting state persist in the keyboard's own
 storage, so they can be changed at runtime without reflashing.
 
@@ -149,7 +149,7 @@ the firmware's own compile-time table sizes (`morse_max_num`, `combo_max_num`,
 the MoErgo editor fits without a rebuild.
 
 What is genuinely expensive is lighting scene capacity — see the commentary on
-`SCENE_CAPACITY` in the firmware submodule's `crates/glove80-rmk/src/lighting.rs`,
+`SCENE_CAPACITY` in the firmware submodule's `crates/moergo-rmk/src/lighting.rs`,
 which records a stack overflow caused by raising it too far. Run `just size`
 after changes and keep an eye on `bss`.
 

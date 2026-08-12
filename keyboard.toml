@@ -32,14 +32,20 @@ ble_profiles_num = 4
 # skipped event (15 ms maximum interval) to retain some radio savings.
 split_central_max_latency_powered = 0
 split_central_max_latency_battery = 1
-# Room for a layout imported from the MoErgo Layout Editor. The morse, combo
-# and macro tables are all written over Rynk, so an import needs no rebuild —
-# but their capacities are compile-time, and the defaults (8 morses, 8 combos)
-# fit only the keymap below. Sized for a large imported layout instead:
-# TailorKey v5.2 Bilateral lands at 59 morses, 20 combos and six short macros.
-morse_max_num = 128
+# Hardware-qualified capacity for imported MoErgo behavior tables. TailorKey
+# v5.2 Bilateral needs 59 morses and 20 combos, so 64/32 leaves useful runtime
+# headroom without inflating startup work.
+#
+# These are practical startup ceilings, not aspirational maxima. Builds with
+# larger behavior tables have enumerated and then reset at the nRF watchdog's
+# exact 10 s deadline because initialization failed to yield to the watchdog
+# feeder. Static RAM headroom and a successful build do not prove a larger
+# configuration will boot. Do not raise these values without a left-half
+# hardware canary and a known-good recovery UF2 ready.
+morse_max_num = 64
 combo_max_num = 36
-macro_space_size = 512
+# The RMK default macro space (256 bytes) is sufficient for the imported short
+# macros, so it is intentionally not enlarged here.
 
 [layout]
 rows = 6
@@ -59,8 +65,8 @@ map = """
 (1,0,L,@drop) (1,1,L,@drop) (1,2,L) (1,3,L) (1,4,L) (1,5,L) [6] (1,8,R) (1,9,R) (1,10,R) (1,11,R) (1,12,R,@drop) (1,13,R,@drop)
 (2,0,L,@drop) (2,1,L,@drop) (2,2,L) (2,3,L) (2,4,L) (2,5,L) [6] (2,8,R) (2,9,R) (2,10,R) (2,11,R) (2,12,R,@drop) (2,13,R,@drop)
 (3,0,L,@drop) (3,1,L,@drop) (3,2,L) (3,3,L) (3,4,L) (3,5,L) [6] (3,8,R) (3,9,R) (3,10,R) (3,11,R) (3,12,R,@drop) (3,13,R,@drop)
-(4,0,L,@drop) (4,1,L,@drop) (4,2,L) (4,3,L) (4,4,L) (4,5,L) (0,6,*,@thumb_0_6) (1,6,*,@thumb_1_6) (2,6,*,@thumb_2_6) (2,7,*,@thumb_2_7) (1,7,*,@thumb_1_7) (0,7,*,@thumb_0_7) (4,8,R) (4,9,R) (4,10,R) (4,11,R) (4,12,R,@drop) (4,13,R,@drop)
-(5,0,L,@drop) (5,1,L,@drop) (5,2,L) (5,3,L) (5,4,L) (3,6,*,@thumb_3_6) (4,6,*,@thumb_4_6) (5,6,*,@thumb_5_6) [2] (5,7,*,@thumb_5_7) (4,7,*,@thumb_4_7) (3,7,*,@thumb_3_7) (5,9,R) (5,10,R) (5,11,R) (5,12,R,@drop) (5,13,R,@drop)
+(4,0,L,@drop) (4,1,L,@drop) (4,2,L) (4,3,L) (4,4,L) (4,5,L) (0,6,L,@thumb_0_6) (1,6,L,@thumb_1_6) (2,6,L,@thumb_2_6) (2,7,R,@thumb_2_7) (1,7,R,@thumb_1_7) (0,7,R,@thumb_0_7) (4,8,R) (4,9,R) (4,10,R) (4,11,R) (4,12,R,@drop) (4,13,R,@drop)
+(5,0,L,@drop) (5,1,L,@drop) (5,2,L) (5,3,L) (5,4,L) (3,6,L,@thumb_3_6) (4,6,L,@thumb_4_6) (5,6,L,@thumb_5_6) [2] (5,7,R,@thumb_5_7) (4,7,R,@thumb_4_7) (3,7,R,@thumb_3_7) (5,9,R) (5,10,R) (5,11,R) (5,12,R,@drop) (5,13,R,@drop)
 """
 
 # The map walk is a left-to-right cursor, so anything off the uniform grid is
@@ -235,7 +241,7 @@ No No No No TG(14) TG(6) TG(7) No No TG(10) TG(9) TG(15) No No No No
 
 [[keymap.layer]]
 name = "Magic"
-# Board controls, kept from the glove80-rmk defaults: User0-3 select BLE
+# Board controls, kept from the Glove80 defaults: User0-3 select BLE
 # profile slots, User12 sends the right half to its bootloader, and the
 # number row persistently selects the default alpha layer.
 keys = """
@@ -504,6 +510,12 @@ channel_size = 2
 pubs = 1
 subs = 2
 
+# Changing the maintenance gate invalidates the Magic-layer status LED.
+[event.maintenance_mode]
+channel_size = 1
+pubs = 1
+subs = 1
+
 # Indicator state is part of the renderer snapshot, so the central replica
 # task needs one slot beyond the existing lighting/Rynk/split consumers.
 [event.led_indicator]
@@ -540,16 +552,14 @@ num_sectors = 8
 
 [ble]
 enabled = true
+name = "Glove80 {slot}"
 
 [host]
 vial_enabled = false
 rynk_enabled = true
-# Storage reset and matrix-state reads require deliberate physical presence.
-# Firmware deployment is intentionally host-driven on this keyboard, so both
-# halves may enter their UF2 bootloaders programmatically without a key chord.
-insecure = false
-unlock_keys = [[0, 0], [0, 13]]
-bootloader_requires_unlock = false
+# Magic+R toggles the maintenance lock. This build starts unlocked so host
+# automation can mutate configuration and push firmware without attendance.
+maintenance_lock_default = false
 
 [split]
 connection = "ble"
