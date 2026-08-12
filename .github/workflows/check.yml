@@ -33,12 +33,12 @@ jobs:
           submodules: recursive
       - uses: cachix/install-nix-action@v25
       - name: Build both firmware halves
-        run: nix develop path:./dependencies/glove80-rmk --command just firmware
+        run: nix develop path:./dependencies/moergo-rmk --command just firmware
       - name: Upload firmware bundle
         uses: actions/upload-artifact@v4
         with:
           name: glove80-rmk-engrammer-firmware
-          path: dependencies/glove80-rmk/dist/
+          path: dependencies/moergo-rmk/dist/
 
   release:
     name: Publish firmware release
