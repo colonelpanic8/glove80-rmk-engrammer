@@ -1,29 +1,36 @@
 moergo_rmk := "dependencies/moergo-rmk"
+layout := "../../vendor/sunaku-keymap.json"
 
 default:
   @just --list
 
-# Regenerate keyboard.toml from the vendored sunaku keymap.
-generate:
-  python3 scripts/generate.py
+# Run any moergo-control command from the firmware development shell.
+control *args:
+  cd {{ moergo_rmk }} && nix develop path:. --command cargo run --locked --quiet -p moergo-control -- {{ args }}
 
-# Build both firmware halves against this repository's keyboard.toml.
+# Validate the editor export and its complete RMK translation without a keyboard.
+validate:
+  cd {{ moergo_rmk }} && nix develop path:. --command cargo run --locked --quiet -p moergo-control -- config validate {{ layout }}
+
+# Compare the runtime layout with a connected keyboard.
+diff *args:
+  cd {{ moergo_rmk }} && nix develop path:. --command cargo run --locked --quiet -p moergo-control -- config diff {{ layout }} {{ args }}
+
+# Apply only runtime differences and verify them by reading the keyboard back.
+apply *args:
+  cd {{ moergo_rmk }} && nix develop path:. --command cargo run --locked --quiet -p moergo-control -- config apply {{ layout }} {{ args }}
+
+# Print the connected keyboard's managed runtime state as TOML.
+show:
+  cd {{ moergo_rmk }} && nix develop path:. --command cargo run --locked --quiet -p moergo-control -- config show
+
+# Validate both the runtime layout and the stock compiled board configuration.
+check: validate
+  cd {{ moergo_rmk }} && nix develop path:. --command just check
+
+# Build and package stock RMK firmware for both Glove80 halves.
 firmware:
-  config_dirty=false; \
-      if test -n "$(git status --porcelain --untracked-files=normal)"; then \
-          config_dirty=true; \
-      fi; \
-      config_path="$(pwd)/keyboard.toml"; \
-      KEYBOARD_TOML_PATH="$config_path" \
-      MOERGO_CONFIG_GIT_COMMIT="$(git rev-parse HEAD)" \
-      MOERGO_CONFIG_GIT_DIRTY="$config_dirty" \
-          bash -c 'cd {{ moergo_rmk }} && nix develop path:. --command just dist'
-
-# Build without packaging, for a quick config check.
-check:
-  KEYBOARD_TOML_PATH="$(pwd)/keyboard.toml" \
-      bash -c 'cd {{ moergo_rmk }}/crates/glove80-rmk && \
-          nix develop path:../.. --command cargo build --release --bin glove80_lh'
+  cd {{ moergo_rmk }} && env -u CARGO_BUILD_BUILD_DIR -u CARGO_TARGET_DIR nix develop path:. --command just dist
 
 # Report flash/RAM section sizes of the built halves.
 size:

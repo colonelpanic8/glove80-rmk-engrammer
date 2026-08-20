@@ -1,4 +1,4 @@
-name: Check keymap and publish firmware
+name: Check runtime layout and publish firmware
 
 on:
   push:
@@ -6,26 +6,20 @@ on:
   workflow_dispatch:
 
 jobs:
-  generated:
-    name: Check keyboard.toml is current
+  runtime:
+    name: Validate runtime layout
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
       - uses: cachix/install-nix-action@v25
-      # keyboard.toml is generated from the vendored keymap and the submodule's
-      # hardware definition. A stale committed copy is the failure mode this
-      # repository is most exposed to, since the firmware builds from the file
-      # rather than from the generator.
-      - name: Regenerate and confirm no drift
-        run: |
-          nix develop --command just generate
-          git diff --exit-code -- keyboard.toml
+      - name: Import and validate the editor export
+        run: nix develop path:./dependencies/moergo-rmk --command just validate
 
   firmware:
-    name: Build configured firmware
-    needs: generated
+    name: Build stock firmware
+    needs: runtime
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +28,8 @@ jobs:
       - uses: cachix/install-nix-action@v25
       - name: Build both firmware halves
         run: nix develop path:./dependencies/moergo-rmk --command just firmware
+      - name: Add the runtime layout to the bundle
+        run: cp vendor/sunaku-keymap.json dependencies/moergo-rmk/dist/engrammer-v52a-no-code.json
       - name: Upload firmware bundle
         uses: actions/upload-artifact@v4
         with:

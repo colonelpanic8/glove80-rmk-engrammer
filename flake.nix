@@ -8,13 +8,14 @@
     forAllSystems = function:
       nixpkgs.lib.genAttrs systems (system: function (import nixpkgs {inherit system;}));
   in {
-    # Enough to regenerate keyboard.toml and read the built firmware's size.
+    # Convenience tools for the repository wrappers. Firmware and
+    # moergo-control use the toolchain pinned by the submodule's flake.
     # Cross-compiling the firmware itself needs the toolchain pinned by the
     # moergo-rmk submodule, so `just firmware` shells into that flake rather
     # than duplicating the pin here.
     devShells = forAllSystems (pkgs: {
       default = pkgs.mkShell {
-        packages = [pkgs.python3 pkgs.just pkgs.llvm];
+        packages = [pkgs.just pkgs.llvm];
       };
     });
   };
