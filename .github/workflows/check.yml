@@ -31,7 +31,7 @@ jobs:
       - name: Add the runtime layout to the bundle
         run: cp vendor/sunaku-keymap.json dependencies/moergo-rmk/dist/engrammer-v52a-no-code.json
       - name: Upload firmware bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: glove80-rmk-engrammer-firmware
           path: dependencies/moergo-rmk/dist/
@@ -53,7 +53,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Download firmware bundle
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: glove80-rmk-engrammer-firmware
           path: dist
